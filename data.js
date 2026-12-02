@@ -5,7 +5,7 @@
 
 window.FINANZAS_STATE = {
   entidadActiva: "TODOS", // 'TODOS', 'PERSONAL', 'MAGIA_CON_K', 'PAPEL'
-  mesActivo: "2026-10",   // Filtro estricto mensual YYYY-MM (Sin acumulados globales)
+  mesActivo: new Date().toISOString().substring(0, 7), // Filtro estricto mensual dinámico YYYY-MM
   salarioExternoMensualUsd: 1000.00, // Salario de Trabajo por Fuera ($1,000.00 USD/mes)
   tasas: {
     tasa_bcv: 875.00,
@@ -109,9 +109,10 @@ window.FINANZAS_STATE = {
     }
   ],
   billeteras: [
-    { entidad_codigo: "PERSONAL", nombre: "Binance Pay / USDT (Bolsillo Personal)", moneda: "USDT", tipo_fondo: "OPERATIVO", saldo_origen: 0.00, es_intocable_fiscal: false },
-    { entidad_codigo: "PERSONAL", nombre: "Banco Nacional (VES Pago Móvil Personal)", moneda: "VES", tipo_fondo: "OPERATIVO", saldo_origen: 0.00, es_intocable_fiscal: false },
-    { entidad_codigo: "PERSONAL", nombre: "Efectivo USD (Billetera Física Personal)", moneda: "USD_CASH", tipo_fondo: "OPERATIVO", saldo_origen: 0.00, es_intocable_fiscal: false },
+    { entidad_codigo: "PERSONAL", nombre: "Binance Pay / USDT (Bolsillo Personal)", moneda: "USDT", tipo_fondo: "OPERATIVO", saldo_origen: 210.00, es_intocable_fiscal: false },
+    { entidad_codigo: "PERSONAL", nombre: "Banco Nacional (VES Pago Móvil Personal)", moneda: "VES", tipo_fondo: "OPERATIVO", saldo_origen: 50165.50, es_intocable_fiscal: false },
+    { entidad_codigo: "PERSONAL", nombre: "Efectivo USD (Billetera Física Personal)", moneda: "USD_CASH", tipo_fondo: "OPERATIVO", saldo_origen: 196.00, es_intocable_fiscal: false },
+    { entidad_codigo: "PERSONAL", nombre: "Cuenta Panamá (USD)", moneda: "USD_ZELLE", tipo_fondo: "OPERATIVO", saldo_origen: 25.00, es_intocable_fiscal: false },
     { entidad_codigo: "PERSONAL", nombre: "Fondo de Paz / Emergencia (Reserva Intocable)", moneda: "USDT", tipo_fondo: "FONDO_PAZ_EMERGENCIA", saldo_origen: 0.00, es_intocable_fiscal: false },
     { entidad_codigo: "PERSONAL", nombre: "Bóveda de Sobres Anuales (Cuotas Escuela, Salud, Vehículo)", moneda: "USDT", tipo_fondo: "SOBRES_AHORRO", saldo_origen: 0.00, es_intocable_fiscal: false },
     { entidad_codigo: "MAGIA_CON_K", nombre: "Caja Operativa Magia con K (VES -> USDT)", moneda: "USDT", tipo_fondo: "OPERATIVO", saldo_origen: 0.00, es_intocable_fiscal: false },
@@ -148,6 +149,7 @@ window.FINANZAS_STATE = {
     { id: "c3", fecha: "2026-10-16", emprendimiento_codigo: "PAPEL", direccion: "NEGOCIO_ADELANTA_A_SOCIO", concepto: "Almuerzo familiar domingo pagado desde caja chica de Papel (Descontado de Esparcimiento)", monto_usd_real: 15.00, moneda_origen: "USD_CASH", estado: "PENDIENTE", notas: "Compensar contra el reembolso pendiente de Papel ($20 - $15 = $5 netos a favor del socio)." }
   ],
   transacciones: [
+    { id: "ing-arturo-panama-2026-11", fecha: "2026-11-30", entidad_codigo: "PERSONAL", tipo_movimiento: "INGRESO_PERSONAL", categoria_codigo: null, concepto: "Ingreso Adicional Panamá — Arturo Acosta ($64.00 USD)", moneda_origen: "USD", monto_origen: 64.00, tasa_bcv: 912.10, tasa_binance: 1092.00, monto_usd_bcv: 64.00, monto_usd_real: 64.00, ahorro_cambiario_usd: 0.00, tiene_factura_fiscal: false, aplica_desgravamen_islr: false, es_gasto_hormiga: false, es_bolsillo_cruzado: false, entidad_pagadora_cruce: null, estado_conciliacion: "CONFIRMADO" },
     { id: "2fe74713-d349-489a-92d5-0da7e0b560f5", fecha: "2026-10-19", entidad_codigo: "PERSONAL", tipo_movimiento: "GASTO_PERSONAL", categoria_codigo: "PER_MERCADO", concepto: "[Foto Factura] Comprobante escaneado (J603338080) [RIF/Fac: J603338080 / #87-38]", moneda_origen: "USD", monto_origen: 96.70, tasa_bcv: 875.00, tasa_binance: 1015.00, monto_usd_bcv: 96.70, monto_usd_real: 96.70, ahorro_cambiario_usd: 0.00, tiene_factura_fiscal: true, aplica_desgravamen_islr: false, es_gasto_hormiga: false, es_bolsillo_cruzado: false, entidad_pagadora_cruce: null, estado_conciliacion: "PENDIENTE" },
     { id: "68cc420b-1df5-4811-92a5-3ee53b26b5ad", fecha: "2026-10-17", entidad_codigo: "PERSONAL", tipo_movimiento: "INGRESO_PERSONAL", categoria_codigo: null, concepto: "[Ayuda a Esposa - Reembolsado en Efectivo] Pago One Way Cargo ($26.00 USD)", moneda_origen: "USD", monto_origen: 26.00, tasa_bcv: 875.00, tasa_binance: 1015.00, monto_usd_bcv: 26.00, monto_usd_real: 26.00, ahorro_cambiario_usd: 0.00, tiene_factura_fiscal: false, aplica_desgravamen_islr: false, es_gasto_hormiga: false, es_bolsillo_cruzado: false, entidad_pagadora_cruce: null, estado_conciliacion: "CONFIRMADO" },
     { id: "3e744c2f-1b17-49e0-88b5-8a1b28341405", fecha: "2026-10-17", entidad_codigo: "PERSONAL", tipo_movimiento: "GASTO_PERSONAL", categoria_codigo: "PER_CASA", concepto: "[Gmail] Factura Electrónica Farmatodo #FTD-552190 (Casa)", moneda_origen: "USD", monto_origen: 14.00, tasa_bcv: 875.00, tasa_binance: 1015.00, monto_usd_bcv: 14.00, monto_usd_real: 14.00, ahorro_cambiario_usd: 0.00, tiene_factura_fiscal: true, aplica_desgravamen_islr: false, es_gasto_hormiga: false, es_bolsillo_cruzado: false, entidad_pagadora_cruce: null, estado_conciliacion: "PENDIENTE" },

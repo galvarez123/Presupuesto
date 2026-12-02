@@ -21,7 +21,7 @@
   };
 
   function nombreMesLegible(yyyyMm) {
-    if (!yyyyMm) return "Octubre 2026";
+    if (!yyyyMm) yyyyMm = new Date().toISOString().substring(0, 7);
     if (NOMBRES_MESES[yyyyMm]) return NOMBRES_MESES[yyyyMm];
     const [y, m] = String(yyyyMm).split("-");
     const meses = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
@@ -584,7 +584,7 @@
     const tbody = document.getElementById("tbody-evolucion-mensual");
     if (!tbody) return;
 
-    const mesesLista = ["2026-10", "2026-09", "2026-08", "2026-07", "2026-06"];
+    const mesesLista = ["2026-12", "2026-11", "2026-10", "2026-09", "2026-08", "2026-07", "2026-06"];
     const serieMeses = mesesLista.map(m => calcularMetricasDeUnMes(m));
 
     tbody.innerHTML = serieMeses.map(item => {
@@ -1706,6 +1706,11 @@
   }
 
   function renderAllFinanzas() {
+    const state = window.FINANZAS_STATE;
+    const selMes = document.getElementById("select-mes-activo");
+    if (selMes && state && state.mesActivo && selMes.value !== state.mesActivo) {
+      selMes.value = state.mesActivo;
+    }
     const resumen = calcularResumenGlobal();
     renderMainKPIs(resumen);
     renderTabPersonal(resumen);
@@ -1715,6 +1720,9 @@
     renderChartsPersonal(resumen);
     if (typeof window.renderTablaGmailFacturas === "function") {
       window.renderTablaGmailFacturas();
+    }
+    if (typeof window.renderPanelMultiagentico === "function") {
+      window.renderPanelMultiagentico();
     }
   }
 

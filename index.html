@@ -121,12 +121,13 @@
         <div class="rate-mini-box" style="border-color: #10b981; background: rgba(16, 185, 129, 0.12);" title="Selecciona el mes para ver exclusivamente los ingresos y gastos de ese periodo mensual">
           <span style="color: #6ee7b7; font-weight: 800;">🗓️ Mes Activo:</span>
           <select id="select-mes-activo" onchange="window.cambiarMesActivo(this.value)" style="background: #090d16; border: 1px solid #10b981; color: #f8fafc; border-radius: 6px; padding: 4px 8px; font-weight: 800; font-size: 12.5px; cursor: pointer;">
-            <option value="2026-10" selected>Octubre 2026 (Actual)</option>
+            <option value="2026-12">Diciembre 2026 (Actual)</option>
+            <option value="2026-11">Noviembre 2026</option>
+            <option value="2026-10">Octubre 2026</option>
             <option value="2026-09">Septiembre 2026</option>
             <option value="2026-08">Agosto 2026</option>
             <option value="2026-07">Julio 2026</option>
             <option value="2026-06">Junio 2026</option>
-            <option value="2026-11">Noviembre 2026</option>
           </select>
         </div>
         <div class="rate-mini-box" title="Tasa Oficial BCV (Base legal para facturas, SENIAT y pagos en Bs)">
@@ -169,6 +170,9 @@
       <button type="button" class="tab-btn" data-tab="tab-gmail" onclick="window.activarTab('tab-gmail')">
         <span>📧</span> 5. Extractor de Facturas Gmail (Auto-Gastos)
       </button>
+      <button type="button" class="tab-btn" data-tab="tab-agentes" onclick="window.activarTab('tab-agentes'); window.renderPanelMultiagentico && window.renderPanelMultiagentico();">
+        <span>🤖</span> 6. Centro Multiagéntico (Orquestador)
+      </button>
     </nav>
 
     <!-- ====================================================================== -->
@@ -178,7 +182,7 @@
       <div class="panel" style="border-color: rgba(16, 185, 129, 0.4); background: linear-gradient(180deg, rgba(16, 185, 129, 0.06) 0%, var(--bg-card) 100%);">
         <div class="panel-header">
           <div>
-            <div class="panel-title" id="titulo-tablero-mensual">👤 Presupuesto Mensual Personal — Octubre 2026 (Vista 100% Mensual sin Acumulados Globales)</div>
+            <div class="panel-title" id="titulo-tablero-mensual">👤 Presupuesto Mensual Personal (Vista 100% Mensual sin Acumulados Globales)</div>
             <div class="panel-subtitle">
               <strong>💡 Toca cualquier categoría o sección</strong> para abrir la ventana con las transacciones del periodo, día, monto y opciones para mover de categoría o confirmar. Ingreso Base: <strong>Salario Trabajo por Fuera ($1,000.00 USD/mes)</strong> — Sin salarios de Magia ni Papel.
             </div>
@@ -571,6 +575,17 @@
       </div>
     </section>
 
+    <!-- ====================================================================== -->
+    <!-- PESTAÑA 6: CENTRO MULTIAGÉNTICO (BACKEND / FRONTEND SEPARADOS)         -->
+    <!-- ====================================================================== -->
+    <section id="tab-agentes" class="tab-content">
+      <div class="panel" style="border-color: rgba(99, 102, 241, 0.5);">
+        <div id="multiagent-dashboard-content">
+          <!-- Inyectado por frontend/panel_agentes.js consumiendo backend/api_gateway.js -->
+        </div>
+      </div>
+    </section>
+
   </div>
 
   <!-- MODAL PARA REGISTRAR MOVIMIENTO / GASTO PERSONAL / CRUCE PATRIMONIAL -->
@@ -731,6 +746,14 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase_config.js"></script>
   <script src="data.js"></script>
+  <!-- BACKEND MULTIAGÉNTICO (DESACOPLADO DEL DOM) -->
+  <script src="backend/agents/agente_personal.js"></script>
+  <script src="backend/agents/agente_negocios.js"></script>
+  <script src="backend/agents/agente_cruces.js"></script>
+  <script src="backend/agents/orquestador_maestro.js"></script>
+  <script src="backend/api_gateway.js"></script>
+  <!-- FRONTEND Y ADAPTADORES -->
+  <script src="frontend/panel_agentes.js"></script>
   <script src="app.js"></script>
   <script src="supabase_adapter.js"></script>
   <script src="gmail_connector.js"></script>

@@ -37,7 +37,7 @@
     if (badgeText) badgeText.innerText = "Sincronizando Túnel...";
 
     try {
-      // Ejecutar en paralelo la llamada RPC del Túnel (Magia + Papel + Tasas) y las tablas de Presupuesto
+      // Ejecutar en paralelo la llamada RPC del Túnel (Magia + Papel + Tasas), histórico BCV y tablas de Presupuesto
       const [
         resTunel,
         resEntidades,
@@ -45,7 +45,8 @@
         resCategorias,
         resObligaciones,
         resCruces,
-        resTransacciones
+        resTransacciones,
+        resTasasHistorico
       ] = await Promise.all([
         client.rpc("rpc_tunel_presupuesto_live"),
         client.from("fin_entidades").select("*"),
@@ -53,7 +54,8 @@
         client.from("fin_presupuesto_categorias").select("*").order("orden"),
         client.from("fin_obligaciones_fiscales").select("*"),
         client.from("fin_cruces_patrimoniales").select("*").order("fecha", { ascending: false }),
-        client.from("fin_transacciones").select("*").order("fecha", { ascending: false }).limit(80)
+        client.from("fin_transacciones").select("*").order("fecha", { ascending: false }).limit(80),
+        client.from("erp_tasas_cambio").select("fecha,tasa_bcv,tasa_binance,factor_brecha,brecha_pct").order("fecha", { ascending: false }).limit(120)
       ]);
 
       const state = window.FINANZAS_STATE;
@@ -65,6 +67,18 @@
           state.tasas.tasa_binance = Number(resTunel.data.tasas.tasa_binance) || state.tasas.tasa_binance;
           state.tasas.brecha_pct = Number(resTunel.data.tasas.brecha_pct) || state.tasas.brecha_pct;
           state.tasas.factor_brecha = Number(resTunel.data.tasas.factor_brecha) || state.tasas.factor_brecha;
+        }
+      }
+
+      if (resTasasHistorico && resTasasHistorico.data && resTasasHistorico.data.length > 0) {
+        state.historicoTasasBcv = resTasasHistorico.data;
+        const ultima = resTasasHistorico.data[0];
+        if (ultima) {
+          state.tasas.tasa_bcv = Number(ultima.tasa_bcv) || state.tasas.tasa_bcv;
+          state.tasas.tasa_binance = Number(ultima.tasa_binance) || state.tasas.tasa_binance;
+          state.tasas.brecha_pct = Number(ultima.brecha_pct) || state.tasas.brecha_pct;
+          state.tasas.factor_brecha = Number(ultima.factor_brecha) || state.tasas.factor_brecha;
+          state.tasas.fecha_ultima_tasa = ultima.fecha;
         }
       }
 
@@ -507,7 +521,21 @@
     }
   }
 
+  // 11. Obtener la tasa BCV histórica exacta para una fecha YYYY-MM-DD (o la más cercana anterior)
+  function obtenerTasaBcvPorFecha(fechaIso) {
+    const state = window.FINANZAS_STATE || {};
+    const hist = state.historicoTasasBcv || [];
+    if (hist.length > 0 && fechaIso) {
+      const exacta = hist.find(h => h.fecha === fechaIso);
+      if (exacta) return Number(exacta.tasa_bcv);
+      const anterior = hist.find(h => h.fecha <= fechaIso);
+      if (anterior) return Number(anterior.tasa_bcv);
+    }
+    return Number(state.tasas?.tasa_bcv || 875);
+  }
+
   window.sincronizarTunelSupabase = sincronizarTunelSupabase;
+  window.obtenerTasaBcvPorFecha = obtenerTasaBcvPorFecha;
   window.guardarTransaccionCloud = guardarTransaccionCloud;
   window.liquidarCrucePatrimonialCloud = liquidarCrucePatrimonialCloud;
   window.actualizarTopeCategoriaCloud = actualizarTopeCategoriaCloud;
