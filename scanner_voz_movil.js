@@ -216,17 +216,6 @@
       let rawMax = 0;
       if (candidatosPrioritarios.length > 0) {
         rawMax = Math.max(...candidatosPrioritarios);
-      } else if (
-        lower.includes("regalo") ||
-        lower.includes("regalos") ||
-        lower.includes("navidad") ||
-        lower.includes("diciembre") ||
-        lower.includes("estreno") ||
-        lower.includes("niño jesus") ||
-        lower.includes("nino jesus")
-      ) {
-        categoria = "PER_REGALOS_DICIEMBRE";
-        comercioDetectado = "Regalos Diciembre";
       } else if (candidatosGenerales.length > 0) {
         rawMax = Math.max(...candidatosGenerales);
       }
@@ -474,17 +463,6 @@
         aplicaDesgravamen = true;
         comercioDetectado = "Cuotas Especiales Escuela";
       } else if (
-        lower.includes("regalo") ||
-        lower.includes("regalos") ||
-        lower.includes("navidad") ||
-        lower.includes("diciembre") ||
-        lower.includes("estreno") ||
-        lower.includes("niño jesus") ||
-        lower.includes("nino jesus")
-      ) {
-        categoria = "PER_REGALOS_DICIEMBRE";
-        comercioDetectado = "Regalos Diciembre";
-      } else if (
         lower.includes("escuela") ||
         lower.includes("colegio") ||
         lower.includes("hija") ||
@@ -497,17 +475,6 @@
         categoria = "PER_ESCUELA_HIJA";
         aplicaDesgravamen = true;
         comercioDetectado = "Escuela de Hija";
-      } else if (
-        lower.includes("regalo") ||
-        lower.includes("regalos") ||
-        lower.includes("navidad") ||
-        lower.includes("diciembre") ||
-        lower.includes("estreno") ||
-        lower.includes("niño jesus") ||
-        lower.includes("nino jesus")
-      ) {
-        categoria = "PER_REGALOS_DICIEMBRE";
-        comercioDetectado = "Regalos Diciembre";
       } else if (
         lower.includes("casa") ||
         lower.includes("hogar") ||
@@ -526,17 +493,6 @@
         categoria = "PER_CASA";
         aplicaDesgravamen = lower.includes("condominio") || lower.includes("corpoelec");
         comercioDetectado = lower.includes("farmatodo") ? "Farmatodo (Casa)" : "Casa / Servicios";
-      } else if (
-        lower.includes("regalo") ||
-        lower.includes("regalos") ||
-        lower.includes("navidad") ||
-        lower.includes("diciembre") ||
-        lower.includes("estreno") ||
-        lower.includes("niño jesus") ||
-        lower.includes("nino jesus")
-      ) {
-        categoria = "PER_REGALOS_DICIEMBRE";
-        comercioDetectado = "Regalos Diciembre";
       } else if (
         lower.includes("esparcimiento") ||
         lower.includes("exparcimiento") ||
@@ -589,17 +545,6 @@
         categoria = "PER_MERCADO";
         comercioDetectado = "Mercado";
       } else if (
-        lower.includes("regalo") ||
-        lower.includes("regalos") ||
-        lower.includes("navidad") ||
-        lower.includes("diciembre") ||
-        lower.includes("estreno") ||
-        lower.includes("niño jesus") ||
-        lower.includes("nino jesus")
-      ) {
-        categoria = "PER_REGALOS_DICIEMBRE";
-        comercioDetectado = "Regalos Diciembre";
-      } else if (
         lower.includes("carro") ||
         lower.includes("vehículo") ||
         lower.includes("vehiculo") ||
@@ -618,17 +563,6 @@
         aplicaDesgravamen = false;
         comercioDetectado = "Carro / Vehículo";
       } else if (
-        lower.includes("regalo") ||
-        lower.includes("regalos") ||
-        lower.includes("navidad") ||
-        lower.includes("diciembre") ||
-        lower.includes("estreno") ||
-        lower.includes("niño jesus") ||
-        lower.includes("nino jesus")
-      ) {
-        categoria = "PER_REGALOS_DICIEMBRE";
-        comercioDetectado = "Regalos Diciembre";
-      } else if (
         lower.includes("deuda") ||
         lower.includes("deudas") ||
         lower.includes("préstamo") ||
@@ -641,17 +575,6 @@
         aplicaDesgravamen = false;
         comercioDetectado = "Pago de Deuda";
       } else if (
-        lower.includes("regalo") ||
-        lower.includes("regalos") ||
-        lower.includes("navidad") ||
-        lower.includes("diciembre") ||
-        lower.includes("estreno") ||
-        lower.includes("niño jesus") ||
-        lower.includes("nino jesus")
-      ) {
-        categoria = "PER_REGALOS_DICIEMBRE";
-        comercioDetectado = "Regalos Diciembre";
-      } else if (
         lower.includes("salud") ||
         lower.includes("médico") ||
         lower.includes("medico") ||
@@ -663,17 +586,6 @@
         categoria = "SOBRE_SALUD_VEHICULO";
         aplicaDesgravamen = true;
         comercioDetectado = "Salud / Odontología";
-      } else if (
-        lower.includes("regalo") ||
-        lower.includes("regalos") ||
-        lower.includes("navidad") ||
-        lower.includes("diciembre") ||
-        lower.includes("estreno") ||
-        lower.includes("niño jesus") ||
-        lower.includes("nino jesus")
-      ) {
-        categoria = "PER_REGALOS_DICIEMBRE";
-        comercioDetectado = "Regalos Diciembre";
       } else if (
         lower.includes("fondo de paz") ||
         lower.includes("emergencia") ||
@@ -808,17 +720,6 @@
     if (conceptoInput) {
       if (fuente === "VOZ" && datos.conceptoSugerido) {
         conceptoInput.value = `[Voz] ${datos.conceptoSugerido}`;
-      } else if (
-        lower.includes("regalo") ||
-        lower.includes("regalos") ||
-        lower.includes("navidad") ||
-        lower.includes("diciembre") ||
-        lower.includes("estreno") ||
-        lower.includes("niño jesus") ||
-        lower.includes("nino jesus")
-      ) {
-        categoria = "PER_REGALOS_DICIEMBRE";
-        comercioDetectado = "Regalos Diciembre";
       } else if (fuente === "OCR" && !conceptoInput.value) {
         conceptoInput.value = `[Foto Factura] ${datos.comercioDetectado || "Comprobante escaneado"}${datos.rif ? " (" + datos.rif + ")" : ""}`;
       }
