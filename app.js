@@ -308,8 +308,8 @@
         </div>
         <div class="kpi-card amber" style="cursor:pointer;" onclick="window.abrirDetalleCategoriaModal('CATEGORIA', 'PER_DEUDAS')">
           <div class="kpi-title"><span>💳 Deudas + 💱 Ahorro (${resumen.nombreMesActivo})</span></div>
-          <div class="kpi-val" style="color: #fbbf24;">Deudas: ${fmtUSD(resumen.gastoPorCategoria["PER_DEUDAS"] || 0)} <span style="font-size:13px; color:#94a3b8;">/ $160</span></div>
-          <div class="kpi-sub">Ahorro Cambiario: +${fmtUSD(resumen.ahorroCambiarioMes)} | Cruces: <strong>+${fmtUSD(resumen.saldoNetoPuenteSocio)}</strong></div>
+          <div class="kpi-val" style="color: #fbbf24;">Deudas: ${fmtUSD(resumen.gastoPorCategoria["PER_DEUDAS"] || 0)} <span style="font-size:13px; color:#94a3b8;">/ $160 mes</span></div>
+          <div class="kpi-sub">Deuda Total Pendiente: <strong style="color:#f87171;">${fmtUSD(state.categorias.find(c => c.codigo === "PER_DEUDAS")?.meta_sobre_total_usd || 599.33)}</strong> | Cruces: <strong>${fmtUSD(resumen.saldoNetoPuenteSocio)}</strong></div>
         </div>
       `;
       return;
