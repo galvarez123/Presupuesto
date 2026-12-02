@@ -1065,6 +1065,50 @@
 
     if (tbodyTx) {
       const txMes = state.transacciones.filter(t => String(t.fecha || "").substring(0, 7) === resumen.mesActivo);
+
+      // Renderizar cuadro de Movimientos por Identificar
+      const tbodyPorId = document.getElementById("tbody-por-identificar");
+      const badgePorId = document.getElementById("badge-por-identificar-count");
+      if (tbodyPorId) {
+        const porIdentificar = txMes.filter(t => t.estado_conciliacion === "POR_IDENTIFICAR");
+        if (badgePorId) badgePorId.innerText = `${porIdentificar.length} pendientes`;
+        if (porIdentificar.length === 0) {
+          tbodyPorId.innerHTML = `<tr><td colspan="6" style="text-align:center; color:#34d399; padding:14px;">✅ No hay movimientos por identificar en ${resumen.nombreMesActivo}.</td></tr>`;
+        } else {
+          tbodyPorId.innerHTML = porIdentificar.map((tx, idx) => {
+            const txKey = tx.id ? String(tx.id) : `${tx.fecha}|${tx.concepto}|${tx.monto_origen}`;
+            const selId = `sel-identificar-${idx}`;
+            const montoUsd = Number(tx.monto_usd_bcv || tx.monto_usd_real || tx.monto_origen || 0);
+            const opcionesCats = state.categorias.map(c =>
+              `<option value="${c.codigo}" ${c.codigo === tx.categoria_codigo ? "selected" : ""}>${c.icono || "📌"} ${c.nombre}</option>`
+            ).join("");
+            return `
+              <tr>
+                <td style="white-space:nowrap;">${tx.fecha}</td>
+                <td><span class="pill-tag pill-blue">${tx.cuenta_origen || "BANCO"}</span></td>
+                <td><strong style="color:#f8fafc;">${tx.concepto}</strong></td>
+                <td style="font-weight:800; color:#fbbf24;">${fmtUSD(montoUsd)} USD</td>
+                <td>
+                  <select id="${selId}" class="form-control" style="padding:5px 8px; font-size:12px; min-width:190px; background:#090d16;">
+                    <optgroup label="👤 Categorías Personales">${opcionesCats}</optgroup>
+                    <optgroup label="🏢 Negocios / Reembolsos">
+                      <option value="ENT_MAGIA_CON_K">🔮 Magia con K</option>
+                      <option value="ENT_PAPEL">📄 Papel B2B</option>
+                      <option value="PASE_EFECTIVO_ESPOSA">🤝 Traspaso / Reembolso</option>
+                    </optgroup>
+                  </select>
+                </td>
+                <td>
+                  <button type="button" class="sync-action-btn" style="padding:5px 10px; font-size:11.5px; background:rgba(16,185,129,0.25); border:1px solid #10b981; color:#34d399;" onclick="window.handleMoverTransaccionDesdeModal('${txKey.replace(/'/g, "\\'")}', '${selId}')">
+                    ✅ Clasificar
+                  </button>
+                </td>
+              </tr>
+            `;
+          }).join("");
+        }
+      }
+
       const txFiltradas = state.entidadActiva === "TODOS"
         ? txMes
         : txMes.filter(t => t.entidad_codigo === state.entidadActiva || t.entidad_pagadora_cruce === state.entidadActiva);
