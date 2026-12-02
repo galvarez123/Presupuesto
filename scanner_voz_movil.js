@@ -410,12 +410,23 @@
     // 2. Detectar Monto dictado por voz (dígitos o palabras)
     const montoVoz = extraerMontoDeFraseHablada(lower);
 
-    // 3. Detectar si es un CRUCE DE BOLSILLOS (ej. "es de Magia pero lo pagué con mi cuenta personal" o "gasto personal pagado con caja de Papel")
+    // 3. Detectar si es un INGRESO o un CRUCE DE BOLSILLOS
+    const esIngresoFrase = lower.includes("ingreso") || lower.includes("me pagaron") || lower.includes("recibí") || lower.includes("recibi") || lower.includes("abono recibido") || lower.includes("depósito") || lower.includes("deposito") || lower.includes("arturo") || lower.includes("salario") || lower.includes("sueldo");
     const mencionaMagia = lower.includes("magia") || lower.includes("mazo") || lower.includes("tarot") || lower.includes("mercadolibre") || lower.includes("mercado libre") || lower.includes("alibaba");
     const mencionaPapel = lower.includes("papel") || lower.includes("adhesivo") || lower.includes("rollo") || lower.includes("fotográfico") || lower.includes("fotografico") || lower.includes("luisalba");
     const mencionaPersonal = lower.includes("mi cuenta") || lower.includes("mi bolsillo") || lower.includes("mi pago móvil") || lower.includes("mi pago movil") || lower.includes("efectivo personal") || lower.includes("dinero personal") || lower.includes("bolsillo cruzado");
 
-    if ((mencionaMagia || mencionaPapel) && mencionaPersonal) {
+    if (esIngresoFrase && !mencionaMagia && !mencionaPapel) {
+      tipoMovimiento = "INGRESO_PERSONAL";
+      entidad = "PERSONAL";
+      categoria = "";
+      comercioDetectado = "Ingreso Personal";
+    } else if (esIngresoFrase && (mencionaMagia || mencionaPapel)) {
+      tipoMovimiento = "INGRESO_NEGOCIO";
+      entidad = mencionaPapel ? "PAPEL" : "MAGIA_CON_K";
+      categoria = "";
+      comercioDetectado = `Ingreso ${entidad}`;
+    } else if ((mencionaMagia || mencionaPapel) && mencionaPersonal) {
       tipoMovimiento = "GASTO_CRUZADO_SOCIO_PAGA_NEGOCIO";
       entidad = mencionaPapel ? "PAPEL" : "MAGIA_CON_K";
       entidadCruce = entidad;
@@ -717,16 +728,25 @@
     const categoria = document.getElementById("scan-categoria")?.value || "PER_CASA";
     const groupCat = document.getElementById("mobile-group-categoria");
 
+    const tipoMovActual = document.getElementById("scan-tipo-mov")?.value || "GASTO_PERSONAL";
+    const esIngresoActual = tipoMovActual === "INGRESO_PERSONAL" || tipoMovActual === "INGRESO_NEGOCIO";
+
     if (groupCat) {
-      groupCat.style.display = entidad === "PERSONAL" ? "block" : "none";
+      groupCat.style.display = (entidad === "PERSONAL" && !esIngresoActual) ? "block" : "none";
     }
 
     // Marcar botón rápido activo
     document.querySelectorAll(".quick-cat-btn").forEach(btn => {
       const btnEnt = btn.getAttribute("data-entidad");
       const btnCat = btn.getAttribute("data-cat");
-      const activo = (entidad === "PERSONAL" && btnEnt === "PERSONAL" && btnCat === categoria) ||
-                     (entidad !== "PERSONAL" && btnEnt === entidad);
+      const btnTipo = btn.getAttribute("data-tipo");
+      let activo = false;
+      if (esIngresoActual) {
+        activo = btnTipo === tipoMovActual;
+      } else {
+        activo = !btnTipo && ((entidad === "PERSONAL" && btnEnt === "PERSONAL" && btnCat === categoria) ||
+                 (entidad !== "PERSONAL" && btnEnt === entidad));
+      }
       btn.classList.toggle("active", activo);
     });
 
@@ -761,13 +781,15 @@
     }
   }
 
-  function seleccionarDestinoRapido(entidad, categoria) {
+  function seleccionarDestinoRapido(entidad, categoria, tipoMovOpcional) {
     const entSelect = document.getElementById("scan-entidad");
     const catSelect = document.getElementById("scan-categoria");
     const tipoSelect = document.getElementById("scan-tipo-mov");
 
     if (entSelect) entSelect.value = entidad;
-    if (entidad === "PERSONAL") {
+    if (tipoMovOpcional && tipoSelect) {
+      tipoSelect.value = tipoMovOpcional;
+    } else if (entidad === "PERSONAL") {
       if (catSelect && categoria) catSelect.value = categoria;
       if (tipoSelect) tipoSelect.value = categoria === "FUT_FONDO_PAZ" ? "APORTE_SOBRE" : "GASTO_PERSONAL";
     } else {
@@ -814,11 +836,12 @@
 
     const esCruce = tipoMov === "GASTO_CRUZADO_SOCIO_PAGA_NEGOCIO" || tipoMov === "GASTO_CRUZADO_NEGOCIO_PAGA_SOCIO";
 
+    const esIngreso = tipoMov === "INGRESO_PERSONAL" || tipoMov === "INGRESO_NEGOCIO";
     const txPayload = {
       fecha,
       entidad_codigo: entidad,
       tipo_movimiento: tipoMov,
-      categoria_codigo: entidad === "PERSONAL" ? categoria : null,
+      categoria_codigo: (entidad === "PERSONAL" && !esIngreso) ? categoria : null,
       concepto,
       moneda_origen: "USD",
       monto_origen: usdEquiv,

@@ -283,6 +283,7 @@
 
       <!-- Chips rápidos de prueba / comandos de 1 toque -->
       <div style="display:flex; gap:6px; overflow-x:auto; padding-bottom:4px;">
+        <button type="button" class="voice-chip" onclick="window.procesarInstruccionDeVoz('Ingreso personal recibido')">🗣️ "Ingreso personal"</button>
         <button type="button" class="voice-chip" onclick="window.procesarInstruccionDeVoz('Esto pertenece a Casa compra en Farmatodo')">🗣️ "Es de Casa / Farmatodo"</button>
         <button type="button" class="voice-chip" onclick="window.procesarInstruccionDeVoz('Pertenece a Mercado supermercado')">🗣️ "Va para Mercado"</button>
         <button type="button" class="voice-chip" onclick="window.procesarInstruccionDeVoz('Escuela de hija mensualidad 75 dólares')">🗣️ "Escuela de Hija $75"</button>
@@ -323,6 +324,12 @@
         DESTINO DEL GASTO (SE ACTIVA POR VOZ O TOCANDO):
       </label>
       <div class="quick-cats-grid">
+        <button type="button" class="quick-cat-btn" data-entidad="PERSONAL" data-cat="" data-tipo="INGRESO_PERSONAL" style="border-color:#10b981; background:rgba(16,185,129,0.14); color:#6ee7b7;" onclick="window.seleccionarDestinoRapido('PERSONAL', '', 'INGRESO_PERSONAL')">
+          <span>💵</span> <span>Ingreso Personal</span>
+        </button>
+        <button type="button" class="quick-cat-btn" data-entidad="PAPEL" data-cat="" data-tipo="INGRESO_NEGOCIO" style="border-color:#38bdf8; background:rgba(56,189,248,0.14); color:#7dd3fc;" onclick="window.seleccionarDestinoRapido('PAPEL', '', 'INGRESO_NEGOCIO')">
+          <span>💰</span> <span>Ingreso Negocio</span>
+        </button>
         <button type="button" class="quick-cat-btn active" data-entidad="PERSONAL" data-cat="PER_CASA" onclick="window.seleccionarDestinoRapido('PERSONAL', 'PER_CASA')">
           <span>🏠</span> <span>Casa / Farmatodo</span>
         </button>
@@ -384,8 +391,10 @@
       <div style="display:grid; grid-template-columns:1.2fr 0.8fr; gap:8px; margin-bottom:10px;">
         <div>
           <label style="font-size:11px; color:#94a3b8;">Tipo de Operación / Cruce:</label>
-          <select id="scan-tipo-mov" class="form-control">
+          <select id="scan-tipo-mov" class="form-control" onchange="window.actualizarUIFromControlesMovil()">
             <option value="GASTO_PERSONAL">🛒 Gasto Personal Directo</option>
+            <option value="INGRESO_PERSONAL">💵 Ingreso Personal (Salario / Adicional)</option>
+            <option value="INGRESO_NEGOCIO">💰 Ingreso de Negocio (Magia / Papel)</option>
             <option value="GASTO_CRUZADO_SOCIO_PAGA_NEGOCIO">⚡ Cruce: Pagué algo del Negocio con mi cuenta</option>
             <option value="GASTO_CRUZADO_NEGOCIO_PAGA_SOCIO">⚠️ Cruce: Pagué algo Personal con caja del Negocio</option>
             <option value="GASTO_OPERATIVO_NEGOCIO">📦 Gasto Operativo del Negocio</option>
