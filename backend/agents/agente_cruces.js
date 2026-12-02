@@ -29,11 +29,13 @@
       }
 
       if (tx.tipo_movimiento === "GASTO_CRUZADO_NEGOCIO_PAGA_SOCIO" ||
+          (tx.entidad_codigo === "PERSONAL" && (tx.cuenta_origen === "CAJA_MAGIA" || tx.cuenta_origen === "CAJA_PAPEL")) ||
           (tx.entidad_codigo === "PERSONAL" && tx.es_bolsillo_cruzado && tx.entidad_pagadora_cruce)) {
+        const origenNeg = tx.entidad_pagadora_cruce || (tx.cuenta_origen === "CAJA_MAGIA" ? "MAGIA_CON_K" : "PAPEL");
         return {
           esCruce: true,
           direccion: "NEGOCIO_PAGA_PERSONAL",
-          alerta: `⚠️ Dinero de ${tx.entidad_pagadora_cruce} usado en gasto PERSONAL: $${Number(tx.monto_usd_real || tx.monto_origen || 0).toFixed(2)} USD ("${tx.concepto}"). Descontar de tu bolsillo.`
+          alerta: `⚠️ Dinero de ${origenNeg} usado en gasto PERSONAL: $${Number(tx.monto_usd_real || tx.monto_origen || 0).toFixed(2)} USD ("${tx.concepto}"). Descontar de tu bolsillo.`
         };
       }
 

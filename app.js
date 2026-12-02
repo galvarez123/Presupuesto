@@ -1280,13 +1280,19 @@
     const binance = state.tasas.tasa_binance || 1015;
 
     const fecha = document.getElementById("mov-fecha")?.value || new Date().toISOString().split("T")[0];
-    const tipo = document.getElementById("mov-tipo")?.value || "GASTO_PERSONAL";
+    let tipo = document.getElementById("mov-tipo")?.value || "GASTO_PERSONAL";
     const entidad = document.getElementById("mov-entidad")?.value || "PERSONAL";
     const categoria = document.getElementById("mov-categoria")?.value || null;
-    const entidadCruce = document.getElementById("mov-entidad-cruce")?.value || "MAGIA_CON_K";
+    let entidadCruce = document.getElementById("mov-entidad-cruce")?.value || "MAGIA_CON_K";
+    const cuentaOrigen = document.getElementById("mov-cuenta-origen")?.value || "BDV_PERSONAL";
     const concepto = (document.getElementById("mov-concepto")?.value || "").trim();
     const moneda = document.getElementById("mov-moneda")?.value || "USD_CASH";
     const montoInput = Number(document.getElementById("mov-monto")?.value) || 0;
+
+    if (entidad === "PERSONAL" && (cuentaOrigen === "CAJA_MAGIA" || cuentaOrigen === "CAJA_PAPEL") && tipo === "GASTO_PERSONAL") {
+      tipo = "GASTO_CRUZADO_NEGOCIO_PAGA_SOCIO";
+      entidadCruce = cuentaOrigen === "CAJA_MAGIA" ? "MAGIA_CON_K" : "PAPEL";
+    }
 
     const tieneFactura = Boolean(document.getElementById("mov-factura-fiscal")?.checked);
     const aplicaDesgravamen = Boolean(document.getElementById("mov-desgravamen-islr")?.checked);
@@ -1315,6 +1321,7 @@
       es_gasto_hormiga: esHormiga,
       es_bolsillo_cruzado: esCruce,
       entidad_pagadora_cruce: esCruce ? (tipo === "GASTO_CRUZADO_SOCIO_PAGA_NEGOCIO" ? "PERSONAL" : entidadCruce) : null,
+      cuenta_origen: cuentaOrigen,
       estado_conciliacion: "CONFIRMADO"
     };
 

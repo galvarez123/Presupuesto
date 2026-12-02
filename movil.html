@@ -348,6 +348,9 @@
         <button type="button" class="quick-cat-btn" data-entidad="PERSONAL" data-cat="PER_ESPARCIMIENTO" onclick="window.seleccionarDestinoRapido('PERSONAL', 'PER_ESPARCIMIENTO')">
           <span>🎡</span> <span>Esparcimiento</span>
         </button>
+        <button type="button" class="quick-cat-btn" data-entidad="PERSONAL" data-cat="PER_REGALOS_DICIEMBRE" onclick="window.seleccionarDestinoRapido('PERSONAL', 'PER_REGALOS_DICIEMBRE')">
+          <span>🎁</span> <span>Regalos Diciembre</span>
+        </button>
         <button type="button" class="quick-cat-btn" data-entidad="PERSONAL" data-cat="SOBRE_ESCUELA_CUOTAS" onclick="window.seleccionarDestinoRapido('PERSONAL', 'SOBRE_ESCUELA_CUOTAS')">
           <span>🎓</span> <span>Cuotas Escuela</span>
         </button>
@@ -381,11 +384,25 @@
             <option value="PER_CARRO">🚗 Carro (Gasolina / Repuestos)</option>
             <option value="PER_DEUDAS">💳 Deudas (Pagos / Cuotas)</option>
             <option value="PER_ESPARCIMIENTO">🎡 Esparcimiento</option>
+            <option value="PER_REGALOS_DICIEMBRE">🎁 Regalos Diciembre</option>
             <option value="SOBRE_ESCUELA_CUOTAS">🎓 Cuotas Especiales Escuela</option>
             <option value="SOBRE_SALUD_VEHICULO">🏥 Salud / Odontología</option>
             <option value="FUT_FONDO_PAZ">🛡️ Fondo de Paz (USDT)</option>
           </select>
         </div>
+      </div>
+
+      <div style="margin-bottom:10px;">
+        <label style="font-size:11px; color:#94a3b8;">🏦 ¿De cuál cuenta salió el dinero? (Para cruzar con tu presupuesto):</label>
+        <select id="scan-cuenta-origen" class="form-control" onchange="window.actualizarUIFromControlesMovil()">
+          <option value="BDV_PERSONAL">🇻🇪 Banco de Venezuela (Personal)</option>
+          <option value="BINANCE_USDT">💎 Binance / USDT (Personal)</option>
+          <option value="EFECTIVO_USD">💵 Efectivo USD (Personal)</option>
+          <option value="PANAMA_USD">🏦 Cuenta Panamá (USD)</option>
+          <option value="BANESCO_TDD">💳 Banesco TDD #3992 (Personal)</option>
+          <option value="CAJA_MAGIA">🔮 Fondos de Magia con K (Gasto Personal con Negocio)</option>
+          <option value="CAJA_PAPEL">📄 Fondos de Papel B2B (Gasto Personal con Negocio)</option>
+        </select>
       </div>
 
       <div style="display:grid; grid-template-columns:1.2fr 0.8fr; gap:8px; margin-bottom:10px;">

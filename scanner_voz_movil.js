@@ -216,6 +216,17 @@
       let rawMax = 0;
       if (candidatosPrioritarios.length > 0) {
         rawMax = Math.max(...candidatosPrioritarios);
+      } else if (
+        lower.includes("regalo") ||
+        lower.includes("regalos") ||
+        lower.includes("navidad") ||
+        lower.includes("diciembre") ||
+        lower.includes("estreno") ||
+        lower.includes("niño jesus") ||
+        lower.includes("nino jesus")
+      ) {
+        categoria = "PER_REGALOS_DICIEMBRE";
+        comercioDetectado = "Regalos Diciembre";
       } else if (candidatosGenerales.length > 0) {
         rawMax = Math.max(...candidatosGenerales);
       }
@@ -463,6 +474,17 @@
         aplicaDesgravamen = true;
         comercioDetectado = "Cuotas Especiales Escuela";
       } else if (
+        lower.includes("regalo") ||
+        lower.includes("regalos") ||
+        lower.includes("navidad") ||
+        lower.includes("diciembre") ||
+        lower.includes("estreno") ||
+        lower.includes("niño jesus") ||
+        lower.includes("nino jesus")
+      ) {
+        categoria = "PER_REGALOS_DICIEMBRE";
+        comercioDetectado = "Regalos Diciembre";
+      } else if (
         lower.includes("escuela") ||
         lower.includes("colegio") ||
         lower.includes("hija") ||
@@ -475,6 +497,17 @@
         categoria = "PER_ESCUELA_HIJA";
         aplicaDesgravamen = true;
         comercioDetectado = "Escuela de Hija";
+      } else if (
+        lower.includes("regalo") ||
+        lower.includes("regalos") ||
+        lower.includes("navidad") ||
+        lower.includes("diciembre") ||
+        lower.includes("estreno") ||
+        lower.includes("niño jesus") ||
+        lower.includes("nino jesus")
+      ) {
+        categoria = "PER_REGALOS_DICIEMBRE";
+        comercioDetectado = "Regalos Diciembre";
       } else if (
         lower.includes("casa") ||
         lower.includes("hogar") ||
@@ -493,6 +526,17 @@
         categoria = "PER_CASA";
         aplicaDesgravamen = lower.includes("condominio") || lower.includes("corpoelec");
         comercioDetectado = lower.includes("farmatodo") ? "Farmatodo (Casa)" : "Casa / Servicios";
+      } else if (
+        lower.includes("regalo") ||
+        lower.includes("regalos") ||
+        lower.includes("navidad") ||
+        lower.includes("diciembre") ||
+        lower.includes("estreno") ||
+        lower.includes("niño jesus") ||
+        lower.includes("nino jesus")
+      ) {
+        categoria = "PER_REGALOS_DICIEMBRE";
+        comercioDetectado = "Regalos Diciembre";
       } else if (
         lower.includes("esparcimiento") ||
         lower.includes("exparcimiento") ||
@@ -515,6 +559,17 @@
         categoria = "PER_ESPARCIMIENTO";
         comercioDetectado = "Esparcimiento";
       } else if (
+        lower.includes("regalo") ||
+        lower.includes("regalos") ||
+        lower.includes("navidad") ||
+        lower.includes("diciembre") ||
+        lower.includes("estreno") ||
+        lower.includes("niño jesus") ||
+        lower.includes("nino jesus")
+      ) {
+        categoria = "PER_REGALOS_DICIEMBRE";
+        comercioDetectado = "Regalos Diciembre";
+      } else if (
         lower.includes("mercado") ||
         lower.includes("supermercado") ||
         lower.includes("comida") ||
@@ -534,6 +589,17 @@
         categoria = "PER_MERCADO";
         comercioDetectado = "Mercado";
       } else if (
+        lower.includes("regalo") ||
+        lower.includes("regalos") ||
+        lower.includes("navidad") ||
+        lower.includes("diciembre") ||
+        lower.includes("estreno") ||
+        lower.includes("niño jesus") ||
+        lower.includes("nino jesus")
+      ) {
+        categoria = "PER_REGALOS_DICIEMBRE";
+        comercioDetectado = "Regalos Diciembre";
+      } else if (
         lower.includes("carro") ||
         lower.includes("vehículo") ||
         lower.includes("vehiculo") ||
@@ -552,6 +618,17 @@
         aplicaDesgravamen = false;
         comercioDetectado = "Carro / Vehículo";
       } else if (
+        lower.includes("regalo") ||
+        lower.includes("regalos") ||
+        lower.includes("navidad") ||
+        lower.includes("diciembre") ||
+        lower.includes("estreno") ||
+        lower.includes("niño jesus") ||
+        lower.includes("nino jesus")
+      ) {
+        categoria = "PER_REGALOS_DICIEMBRE";
+        comercioDetectado = "Regalos Diciembre";
+      } else if (
         lower.includes("deuda") ||
         lower.includes("deudas") ||
         lower.includes("préstamo") ||
@@ -564,6 +641,17 @@
         aplicaDesgravamen = false;
         comercioDetectado = "Pago de Deuda";
       } else if (
+        lower.includes("regalo") ||
+        lower.includes("regalos") ||
+        lower.includes("navidad") ||
+        lower.includes("diciembre") ||
+        lower.includes("estreno") ||
+        lower.includes("niño jesus") ||
+        lower.includes("nino jesus")
+      ) {
+        categoria = "PER_REGALOS_DICIEMBRE";
+        comercioDetectado = "Regalos Diciembre";
+      } else if (
         lower.includes("salud") ||
         lower.includes("médico") ||
         lower.includes("medico") ||
@@ -575,6 +663,17 @@
         categoria = "SOBRE_SALUD_VEHICULO";
         aplicaDesgravamen = true;
         comercioDetectado = "Salud / Odontología";
+      } else if (
+        lower.includes("regalo") ||
+        lower.includes("regalos") ||
+        lower.includes("navidad") ||
+        lower.includes("diciembre") ||
+        lower.includes("estreno") ||
+        lower.includes("niño jesus") ||
+        lower.includes("nino jesus")
+      ) {
+        categoria = "PER_REGALOS_DICIEMBRE";
+        comercioDetectado = "Regalos Diciembre";
       } else if (
         lower.includes("fondo de paz") ||
         lower.includes("emergencia") ||
@@ -652,6 +751,7 @@
       PER_DEUDAS: "💳 Deudas (Pagos / Cuotas)",
       SOBRE_ESCUELA_CUOTAS: "🎓 Cuotas Especiales Escuela",
       PER_ESPARCIMIENTO: "🎡 Esparcimiento",
+      PER_REGALOS_DICIEMBRE: "🎁 Regalos Diciembre",
       SOBRE_SALUD_VEHICULO: "🏥 Salud / Odontología",
       FUT_FONDO_PAZ: "🛡️ Fondo de Paz"
     };
@@ -708,6 +808,17 @@
     if (conceptoInput) {
       if (fuente === "VOZ" && datos.conceptoSugerido) {
         conceptoInput.value = `[Voz] ${datos.conceptoSugerido}`;
+      } else if (
+        lower.includes("regalo") ||
+        lower.includes("regalos") ||
+        lower.includes("navidad") ||
+        lower.includes("diciembre") ||
+        lower.includes("estreno") ||
+        lower.includes("niño jesus") ||
+        lower.includes("nino jesus")
+      ) {
+        categoria = "PER_REGALOS_DICIEMBRE";
+        comercioDetectado = "Regalos Diciembre";
       } else if (fuente === "OCR" && !conceptoInput.value) {
         conceptoInput.value = `[Foto Factura] ${datos.comercioDetectado || "Comprobante escaneado"}${datos.rif ? " (" + datos.rif + ")" : ""}`;
       }
@@ -818,7 +929,11 @@
     const moneda = document.getElementById("scan-moneda")?.value || "VES";
     const entidad = document.getElementById("scan-entidad")?.value || "PERSONAL";
     const categoria = document.getElementById("scan-categoria")?.value || "PER_CASA";
-    const tipoMov = document.getElementById("scan-tipo-mov")?.value || (entidad === "PERSONAL" ? "GASTO_PERSONAL" : "GASTO_OPERATIVO_NEGOCIO");
+    let tipoMov = document.getElementById("scan-tipo-mov")?.value || (entidad === "PERSONAL" ? "GASTO_PERSONAL" : "GASTO_OPERATIVO_NEGOCIO");
+    const cuentaOrigen = document.getElementById("scan-cuenta-origen")?.value || "BDV_PERSONAL";
+    if (entidad === "PERSONAL" && (cuentaOrigen === "CAJA_MAGIA" || cuentaOrigen === "CAJA_PAPEL") && tipoMov === "GASTO_PERSONAL") {
+      tipoMov = "GASTO_CRUZADO_NEGOCIO_PAGA_SOCIO";
+    }
     const rif = (document.getElementById("scan-rif")?.value || "").trim();
     let concepto = (document.getElementById("scan-concepto")?.value || "").trim();
 
@@ -854,7 +969,8 @@
       aplica_desgravamen_islr: aplicaDesgravamen,
       es_gasto_hormiga: (entidad === "PERSONAL" && usdEquiv < 10),
       es_bolsillo_cruzado: esCruce,
-      entidad_pagadora_cruce: esCruce ? (tipoMov === "GASTO_CRUZADO_SOCIO_PAGA_NEGOCIO" ? "PERSONAL" : entidad) : null,
+      entidad_pagadora_cruce: esCruce ? (tipoMov === "GASTO_CRUZADO_SOCIO_PAGA_NEGOCIO" ? "PERSONAL" : (cuentaOrigen === "CAJA_PAPEL" ? "PAPEL" : entidad)) : null,
+      cuenta_origen: cuentaOrigen,
       estado_conciliacion: "CONFIRMADO"
     };
 
