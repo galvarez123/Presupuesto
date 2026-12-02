@@ -435,13 +435,19 @@
 
     const pctPresupuestoEjecutado = Math.round((resumen.totalEjecutadoPersonal / (resumen.totalPresupuestadoPersonal || 1)) * 100);
     const disponibleMes = resumen.totalPresupuestadoPersonal - resumen.totalEjecutadoPersonal;
+    const ingresosRealesMes = (resumen.txMes || [])
+      .filter(t => t.entidad_codigo === "PERSONAL" && (t.tipo_movimiento === "INGRESO_PERSONAL" || t.tipo_movimiento === "SUELDO_FUNDADOR"))
+      .reduce((acc, t) => acc + Number(t.monto_usd_real || t.monto_origen || 0), 0);
+    const balanceIngresosVsEgresos = ingresosRealesMes - resumen.totalEjecutadoPersonal;
 
     if (strip) {
       strip.innerHTML = `
         <div style="background:#0f172a; border:1px solid var(--border); padding:12px 14px; border-radius:10px; cursor:pointer;" onclick="window.editarSalarioExternoPrompt()">
-          <div style="font-size:11px; color:#94a3b8; font-weight:700;">💼 SALARIO TRABAJO POR FUERA (${resumen.nombreMesActivo.toUpperCase()})</div>
-          <div style="font-size:19px; font-weight:800; color:#34d399; margin-top:2px;">${fmtUSD(resumen.ingresoPersonalMeta)} / mes</div>
-          <div style="font-size:11.5px; color:#cbd5e1;">Sin salarios de Magia ni Papel &bull; ✏️ Clic para editar</div>
+          <div style="font-size:11px; color:#94a3b8; font-weight:700;">⚖️ INGRESOS VS EGRESOS (${resumen.nombreMesActivo.toUpperCase()})</div>
+          <div style="font-size:18px; font-weight:800; color:${balanceIngresosVsEgresos >= 0 ? "#34d399" : "#f87171"}; margin-top:2px;">
+            +${fmtUSD(ingresosRealesMes)} <span style="font-size:13px; color:#94a3b8;">vs</span> -${fmtUSD(resumen.totalEjecutadoPersonal)}
+          </div>
+          <div style="font-size:11.5px; color:#cbd5e1;">Balance neto real: <strong style="color:${balanceIngresosVsEgresos >= 0 ? "#34d399" : "#f87171"};">${balanceIngresosVsEgresos >= 0 ? "+" : ""}${fmtUSD(balanceIngresosVsEgresos)}</strong> &bull; Salario base: ${fmtUSD(resumen.ingresoPersonalMeta)}</div>
         </div>
         <div style="background:#0f172a; border:1px solid var(--border); padding:12px 14px; border-radius:10px; cursor:pointer;" onclick="window.abrirDetalleCategoriaModal('TODOS_PERSONAL', 'TODOS')">
           <div style="font-size:11px; color:#94a3b8; font-weight:700;">GASTO EJECUTADO EN ${resumen.nombreMesActivo.toUpperCase()}</div>
@@ -1653,61 +1659,85 @@
         </tr>
       `;
     } else {
-      tbodyEl.innerHTML = txsPeriodo.map((tx, idx) => {
-        const txKey = tx.id ? String(tx.id) : `${tx.fecha}|${tx.concepto}|${tx.monto_origen}`;
-        const selectId = `select-move-cat-${idx}`;
-        const estaConfirmado = tx.estado_conciliacion === "CONFIRMADO";
-        const catActualObj = state.categorias.find(c => c.codigo === tx.categoria_codigo);
-        const montoUsdStr = fmtUSD(tx.monto_usd_bcv || tx.monto_usd_real || tx.monto_origen || 0);
+      // Agrupar transacciones por día (YYYY-MM-DD) ordenadas de más reciente a más antigua
+      const txsOrdenadas = [...txsPeriodo].sort((a, b) => String(b.fecha || "").localeCompare(String(a.fecha || "")));
+      const gruposPorDia = {};
+      txsOrdenadas.forEach(tx => {
+        const f = tx.fecha || "Sin fecha";
+        if (!gruposPorDia[f]) gruposPorDia[f] = [];
+        gruposPorDia[f].push(tx);
+      });
 
-        const opcionesCategorias = state.categorias.map(c =>
-          `<option value="${c.codigo}" ${c.codigo === tx.categoria_codigo ? "selected" : ""}>${c.icono || "📌"} ${c.nombre}</option>`
-        ).join("");
-
-        return `
-          <tr style="${estaConfirmado ? "background:rgba(16,185,129,0.06);" : ""}">
-            <td style="white-space:nowrap; font-weight:700; color:#e2e8f0;">
-              ${formatearDiaLegible(tx.fecha)}
-            </td>
-            <td>
-              <strong style="color:#f8fafc;">${tx.concepto}</strong>
-              <div style="font-size:11px; color:#94a3b8; margin-top:2px;">
-                Actual: <span style="color:#7dd3fc; font-weight:700;">${catActualObj ? `${catActualObj.icono} ${catActualObj.nombre}` : tx.categoria_codigo}</span>
-              </div>
-            </td>
-            <td style="font-weight:800; font-size:15px; color:#34d399; white-space:nowrap;">
-              ${montoUsdStr} USD
-            </td>
-            <td>
-              ${estaConfirmado
-                ? `<span class="pill-tag pill-green">✅ Confirmado</span>`
-                : `<span class="pill-tag pill-amber">⏳ Por Confirmar</span>`
-              }
-            </td>
-            <td>
-              <select id="${selectId}" class="form-control" style="padding:5px 8px; font-size:12px; min-width:195px; background:#090d16;">
-                <optgroup label="👤 Categorías de Mi Presupuesto ($1,000)">
-                  ${opcionesCategorias}
-                </optgroup>
-                <optgroup label="🏢 Mover fuera de mi Presupuesto Personal">
-                  <option value="ENT_MAGIA_CON_K">🔮 Es gasto de Magia con K</option>
-                  <option value="ENT_PAPEL">📄 Es gasto de Papel B2B</option>
-                  <option value="PASE_EFECTIVO_ESPOSA">🤝 Fue Ayuda / Reembolso Efectivo</option>
-                </optgroup>
-              </select>
-            </td>
-            <td style="white-space:nowrap;">
-              <div style="display:flex; gap:6px;">
-                <button type="button" class="sync-action-btn" style="padding:5px 9px; font-size:11.5px; background:rgba(99,102,241,0.22); border:1px solid #6366f1; color:#c7d2fe;" onclick="window.handleMoverTransaccionDesdeModal('${txKey.replace(/'/g, "\\'")}', '${selectId}')">
-                  🔄 Mover
-                </button>
-                <button type="button" class="sync-action-btn" style="padding:5px 9px; font-size:11.5px; background:${estaConfirmado ? "rgba(16,185,129,0.12)" : "rgba(16,185,129,0.28)"}; border:1px solid #10b981; color:#34d399;" onclick="window.handleConfirmarTransaccionDesdeModal('${txKey.replace(/'/g, "\\'")}')">
-                  ${estaConfirmado ? "✔️ OK" : "✅ Confirmar"}
-                </button>
-              </div>
+      let idxGlobal = 0;
+      tbodyEl.innerHTML = Object.entries(gruposPorDia).map(([fechaDia, listaDia]) => {
+        const totalDiaUsd = listaDia.reduce((acc, t) => acc + Number(t.monto_usd_bcv || t.monto_usd_real || t.monto_origen || 0), 0);
+        const headerDia = `
+          <tr style="background:rgba(56,189,248,0.12); border-top:2px solid rgba(56,189,248,0.35);">
+            <td colspan="6" style="padding:8px 12px; font-weight:800; color:#7dd3fc; font-size:12.5px;">
+              📅 ${formatearDiaLegible(fechaDia)} &mdash; <span style="color:#34d399;">Total del día: ${fmtUSD(totalDiaUsd)} USD</span> (${listaDia.length} movs)
             </td>
           </tr>
         `;
+
+        const filasDia = listaDia.map(tx => {
+          const idx = idxGlobal++;
+          const txKey = tx.id ? String(tx.id) : `${tx.fecha}|${tx.concepto}|${tx.monto_origen}`;
+          const selectId = `select-move-cat-${idx}`;
+          const estaConfirmado = tx.estado_conciliacion === "CONFIRMADO";
+          const catActualObj = state.categorias.find(c => c.codigo === tx.categoria_codigo);
+          const montoUsdStr = fmtUSD(tx.monto_usd_bcv || tx.monto_usd_real || tx.monto_origen || 0);
+
+          const opcionesCategorias = state.categorias.map(c =>
+            `<option value="${c.codigo}" ${c.codigo === tx.categoria_codigo ? "selected" : ""}>${c.icono || "📌"} ${c.nombre}</option>`
+          ).join("");
+
+          return `
+            <tr style="${estaConfirmado ? "background:rgba(16,185,129,0.06);" : ""}">
+              <td style="white-space:nowrap; font-weight:700; color:#94a3b8; font-size:11.5px;">
+                ${tx.cuenta_origen ? `<span class="pill-tag pill-blue">${tx.cuenta_origen}</span>` : formatearDiaLegible(tx.fecha)}
+              </td>
+              <td>
+                <strong style="color:#f8fafc;">${tx.concepto}</strong>
+                <div style="font-size:11px; color:#94a3b8; margin-top:2px;">
+                  Actual: <span style="color:#7dd3fc; font-weight:700;">${catActualObj ? `${catActualObj.icono} ${catActualObj.nombre}` : tx.categoria_codigo}</span>
+                </div>
+              </td>
+              <td style="font-weight:800; font-size:15px; color:#34d399; white-space:nowrap;">
+                ${montoUsdStr} USD
+              </td>
+              <td>
+                ${estaConfirmado
+                  ? `<span class="pill-tag pill-green">✅ Confirmado</span>`
+                  : `<span class="pill-tag pill-amber">⏳ Por Confirmar</span>`
+                }
+              </td>
+              <td>
+                <select id="${selectId}" class="form-control" style="padding:5px 8px; font-size:12px; min-width:170px; background:#090d16;">
+                  <optgroup label="👤 Categorías de Mi Presupuesto ($1,000)">
+                    ${opcionesCategorias}
+                  </optgroup>
+                  <optgroup label="🏢 Mover fuera de mi Presupuesto Personal">
+                    <option value="ENT_MAGIA_CON_K">🔮 Es gasto de Magia con K</option>
+                    <option value="ENT_PAPEL">📄 Es gasto de Papel B2B</option>
+                    <option value="PASE_EFECTIVO_ESPOSA">🤝 Fue Ayuda / Reembolso Efectivo</option>
+                  </optgroup>
+                </select>
+              </td>
+              <td style="white-space:nowrap;">
+                <div style="display:flex; gap:6px;">
+                  <button type="button" class="sync-action-btn" style="padding:5px 9px; font-size:11.5px; background:rgba(99,102,241,0.22); border:1px solid #6366f1; color:#c7d2fe;" onclick="window.handleMoverTransaccionDesdeModal('${txKey.replace(/'/g, "\\'")}', '${selectId}')">
+                    🔄 Mover
+                  </button>
+                  <button type="button" class="sync-action-btn" style="padding:5px 9px; font-size:11.5px; background:${estaConfirmado ? "rgba(16,185,129,0.12)" : "rgba(16,185,129,0.28)"}; border:1px solid #10b981; color:#34d399;" onclick="window.handleConfirmarTransaccionDesdeModal('${txKey.replace(/'/g, "\\'")}')">
+                    ${estaConfirmado ? "✔️ OK" : "✅ Confirmar"}
+                  </button>
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join("");
+
+        return headerDia + filasDia;
       }).join("");
     }
 
