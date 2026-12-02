@@ -447,6 +447,35 @@
         </div>
       </div>
 
+      <div class="panel" style="border-color: rgba(245, 158, 11, 0.45); margin-bottom: 18px;" id="panel-por-identificar">
+        <div class="panel-header">
+          <div>
+            <div class="panel-title">❓ Movimientos por Identificar (Pendientes de Clasificar)</div>
+            <div class="panel-subtitle">
+              Movimientos extraídos de tus estados de cuenta (Banesco / BDV) sin concepto claro. Elige la categoría o negocio al que pertenecen y confirma en 1 clic.
+            </div>
+          </div>
+          <span class="pill-tag pill-amber" id="badge-por-identificar-count">0 pendientes</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Fecha</th>
+                <th>Cuenta Origen</th>
+                <th>Descripción del Banco</th>
+                <th>Equivalente ($ USD)</th>
+                <th>Asignar a Categoría / Negocio</th>
+                <th>Acción</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-por-identificar">
+              <!-- Inyectado por app.js -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
       <div class="panel">
         <div class="panel-header">
           <div>
